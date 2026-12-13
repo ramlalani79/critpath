@@ -1,0 +1,18 @@
+[
+  {
+    "scheduler": "FIFO",
+    "urgent_workflows": 50,
+    "urgent_deadline_hit_rate": 0.26,
+    "urgent_p50": 1.076048200018704,
+    "urgent_p95": 1.6481504999101162,
+    "batch_avg_latency": 0.7668155699968338
+  },
+  {
+    "scheduler": "CritPath",
+    "urgent_workflows": 50,
+    "urgent_deadline_hit_rate": 0.98,
+    "urgent_p50": 0.49455900001339614,
+    "urgent_p95": 1.0434272000566125,
+    "batch_avg_latency": 1.4962346700485796
+  }
+]
