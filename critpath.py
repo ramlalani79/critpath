@@ -1,16 +1,20 @@
 import asyncio
 import time
 
+from admission import can_meet_deadline
 from dag import topological_order
 from mock_model import RateLimitError
 from priority_gate import PriorityGate
 from slack import remaining_work
 
 
-async def run_critpath(workflows, model, slots):
+async def run_critpath(workflows, model, slots, admission=False):
     """CritPath: the task that must START soonest gets the next model slot.
 
     latest start = arrival + deadline - (time still needed from that task on)
+
+    admission=True: workflows that can never meet their deadline, even on an
+    empty system, are rejected at the start and use no model quota.
     """
     for wf in workflows:
         topological_order(wf.tasks)  # raises ValueError for bad workflows
@@ -50,10 +54,18 @@ async def run_critpath(workflows, model, slots):
         results[wf.name] = {
             "latency": latency,
             "met_deadline": latency <= wf.deadline,
+            "rejected": False,
         }
 
     jobs = []
     for wf in workflows:
+        if admission and not can_meet_deadline(wf, model):
+            results[wf.name] = {
+                "latency": 0.0,
+                "met_deadline": False,
+                "rejected": True,
+            }
+            continue
         expected = {
             task: model.base_latency + wf.tokens[task] * model.per_token
             for task in wf.tasks
